@@ -1,0 +1,99 @@
+Java Program: Multithreading with Synchronization
+import java.util.Scanner;
+
+// Shared Resource
+class BankAccount {
+
+    private int balance;
+
+    // Constructor
+    BankAccount(int balance) {
+        this.balance = balance;
+    }
+
+    // Synchronized withdrawal method
+    public synchronized void withdraw(int amount) {
+
+        if (amount <= balance) {
+            System.out.println(
+                "Withdrawal of " + amount +
+                " successful. Remaining balance: " + (balance - amount)
+            );
+            balance -= amount;
+        } else {
+            System.out.println(
+                "Insufficient balance for withdrawal of " + amount
+            );
+        }
+    }
+}
+
+// Thread Class
+class UserThread extends Thread {
+
+    BankAccount account;
+    int amount;
+
+    UserThread(BankAccount account, int amount) {
+        this.account = account;
+        this.amount = amount;
+    }
+
+    public void run() {
+        account.withdraw(amount);
+    }
+}
+
+// Main Class
+public class Main {
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Initial Balance: ");
+        int initialBalance = sc.nextInt();
+
+        BankAccount account = new BankAccount(initialBalance);
+
+        System.out.print("Enter number of withdrawals: ");
+        int n = sc.nextInt();
+
+        UserThread[] threads = new UserThread[n];
+
+        System.out.println("Enter withdrawal amounts:");
+
+        for (int i = 0; i < n; i++) {
+            int amount = sc.nextInt();
+            threads[i] = new UserThread(account, amount);
+        }
+
+        // Start threads
+        for (int i = 0; i < n; i++) {
+            threads[i].start();
+        }
+
+        // Wait for all threads to finish
+        for (int i = 0; i < n; i++) {
+            try {
+                threads[i].join();
+            } catch (InterruptedException e) {
+                System.out.println("Thread interrupted.");
+            }
+        }
+    }
+}
+
+
+Sample Run
+Input
+Initial Balance: 1000
+Enter number of withdrawals: 3
+300
+500
+400
+
+
+Output
+Withdrawal of 300 successful. Remaining balance: 700
+Withdrawal of 500 successful. Remaining balance: 200
+Insufficient balance for withdrawal of 400
